@@ -1,7 +1,5 @@
+import { MauroHomePage } from "./features/mauro/MauroHomePage";
+
 export function App() {
-  return (
-    <main className="mauro-hola">
-      <h1>Hola</h1>
-    </main>
-  );
+  return <MauroHomePage />;
 }

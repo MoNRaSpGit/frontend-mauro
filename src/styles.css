@@ -1,9 +1,3 @@
-* { box-sizing: border-box; }
-html, body, #root { margin: 0; height: 100%; }
-body { font-family: "Segoe UI", Arial, sans-serif; background: #fff; color: #111; }
-.mauro-hola { height: 100%; display: flex; align-items: center; justify-content: center; }
-.mauro-hola h1 { font-size: 64px; margin: 0; }
-
 /* Cartel de instalar (17/12/2026). */
 .mauro-install {
   position: fixed;

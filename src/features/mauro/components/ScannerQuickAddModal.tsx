@@ -1,0 +1,114 @@
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEscapeToCancel } from "../hooks/useEscapeToCancel";
+import { sanitizePriceInput } from "../services/mauro.priceInput";
+
+type ScannerQuickAddModalProps = {
+  barcode: string;
+  onClose: () => void;
+  onConfirm: (name: string, price: number) => Promise<boolean>;
+};
+
+export function ScannerQuickAddModal({ barcode, onClose, onConfirm }: ScannerQuickAddModalProps) {
+  const [name, setName] = useState("");
+  const [priceInput, setPriceInput] = useState("");
+  const [error, setError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const priceInputRef = useRef<HTMLInputElement>(null);
+  const nameInputRef = useRef<HTMLInputElement>(null);
+
+  // ESC = Cancelar (pedido explicito, 22/09/2026) -- no cancela mientras
+  // se esta guardando, igual que el boton Cancelar (ver disabled mas abajo).
+  useEscapeToCancel(!isSubmitting, onClose);
+
+  // El cursor va directo al precio: es el unico dato obligatorio para dar de alta rapido.
+  useEffect(() => {
+    const timeoutId = window.setTimeout(() => {
+      priceInputRef.current?.focus();
+      priceInputRef.current?.select();
+    }, 0);
+    return () => window.clearTimeout(timeoutId);
+  }, []);
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (isSubmitting) return;
+
+    // Enter desde el Nombre con el Precio todavia vacio: el siguiente paso
+    // logico es ir al Precio (no mostrar un error) -- pedido explicito
+    // (20/09/2026): Enter siempre lleva al siguiente paso.
+    if (!priceInput.trim() && document.activeElement === nameInputRef.current) {
+      priceInputRef.current?.focus();
+      return;
+    }
+
+    const parsedPrice = Number(priceInput.replace(",", "."));
+    if (!Number.isFinite(parsedPrice) || parsedPrice <= 0) {
+      setError("Ingresa un precio valido mayor a 0.");
+      priceInputRef.current?.focus();
+      priceInputRef.current?.select();
+      return;
+    }
+
+    setError("");
+    setIsSubmitting(true);
+    const ok = await onConfirm(name.trim() || "S/N", parsedPrice);
+    setIsSubmitting(false);
+
+    if (!ok) {
+      setError("No se pudo guardar el producto. Intenta de nuevo.");
+    }
+  }
+
+  return (
+    <div className="mauro-modal-overlay" role="dialog" aria-modal="true" aria-label="Producto no encontrado">
+      <div className="mauro-modal-card">
+        <div className="mauro-modal-card__header">
+          <h2>Producto no encontrado</h2>
+          <button type="button" className="mauro-modal-close" onClick={onClose} disabled={isSubmitting}>
+            Cerrar
+          </button>
+        </div>
+
+        <p className="mauro-modal-card__label">Codigo escaneado: {barcode}</p>
+
+        <form onSubmit={handleSubmit}>
+          <label className="mauro-modal-field">
+            <span>Nombre (opcional)</span>
+            <input
+              ref={nameInputRef}
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              placeholder="S/N"
+              disabled={isSubmitting}
+              autoComplete="off"
+            />
+          </label>
+
+          <label className="mauro-modal-field">
+            <span>Precio</span>
+            <input
+              ref={priceInputRef}
+              value={priceInput}
+              onChange={(event) => setPriceInput(sanitizePriceInput(event.target.value))}
+              inputMode="decimal"
+              placeholder="Ej: 150"
+              disabled={isSubmitting}
+            />
+          </label>
+
+          {error ? <p className="mauro-scanner-status mauro-scanner-status--error">{error}</p> : null}
+
+          <div className="mauro-modal-card__actions">
+            <button type="button" className="mauro-button mauro-button--danger" onClick={onClose} disabled={isSubmitting}>
+              Cancelar
+            </button>
+            <button type="submit" className="mauro-button mauro-button--primary" disabled={isSubmitting}>
+              {isSubmitting ? "Guardando..." : "Agregar"}
+            </button>
+          </div>
+          <p className="mauro-enter-hint">Tecla Enter = Guardar y agregar</p>
+        </form>
+      </div>
+    </div>
+  );
+}
