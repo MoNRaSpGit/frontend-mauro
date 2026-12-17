@@ -3,3 +3,38 @@ html, body, #root { margin: 0; height: 100%; }
 body { font-family: "Segoe UI", Arial, sans-serif; background: #fff; color: #111; }
 .mauro-hola { height: 100%; display: flex; align-items: center; justify-content: center; }
 .mauro-hola h1 { font-size: 64px; margin: 0; }
+
+/* Cartel de instalar (17/12/2026). */
+.mauro-install {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: #111;
+  color: #fff;
+  font-size: 18px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+  z-index: 50;
+}
+.mauro-install__btn {
+  border: none;
+  border-radius: 10px;
+  padding: 10px 20px;
+  background: #fff;
+  color: #111;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.mauro-install__close {
+  border: none;
+  background: transparent;
+  color: #aaa;
+  font-size: 20px;
+  cursor: pointer;
+}
