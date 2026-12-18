@@ -7,14 +7,15 @@ import type { SaleTicket } from "./mauro.ticketFormat";
 // direccion. Se dibuja en un canvas y se manda a la termica como imagen por QZ
 // Tray. Ancho 576 puntos = papel de 80 mm.
 //
-// PENDIENTE (Mauro, 17/12/2026): nombre y telefono provisorios; cuando pase su logo y sus datos: poner el logo en
-// public/ticket-logo.png (hasta entonces sale uno generico dibujado aca) y
-// completar BRAND.
+// Mauro (18/12/2026): Autoservice y Carniceria Vigñoly. El logo va en
+// public/ticket-logo.png ya convertido a blanco y negro tramado (la termica no
+// imprime color) y se dibuja a su tamano real, sin escalar, para no perder la
+// trama. Como el logo ya lleva el nombre, BRAND.name va vacio (no se repite).
 export const TICKET_BRAND = {
-  name: "MAURO",
+  name: "",
   tagline: "Gracias por elegirnos",
   // Contacto del comercio (vacio = no sale esa fila).
-  phone: "",
+  phone: "092 225 326",
   instagram: "",
   thanks: "¡GRACIAS POR SU COMPRA!",
   sub: "Vuelva pronto.",
@@ -170,18 +171,24 @@ export async function renderSaleTicketPng(ticket: SaleTicket): Promise<string> {
   // Logo: public/ticket-logo.png si existe; si no, uno generico.
   const logo = await loadImage(import.meta.env.BASE_URL + "ticket-logo.png");
   if (logo) {
-    const size = 260;
-    const height = (logo.height / logo.width) * size;
-    ctx.drawImage(logo, center - size / 2, y, size, height);
+    // Tamano real (1:1), recortando 4 px de borde que trae la imagen original.
+    const CROP = 4;
+    const width = logo.width - CROP * 2;
+    const height = logo.height - CROP * 2;
+    ctx.drawImage(logo, CROP, CROP, width, height, Math.round(center - width / 2), y, width, height);
     y += height + 6;
   } else {
     y += drawPlaceholderLogo(ctx, center, y) + 6;
   }
 
-  // Nombre del comercio y frase
-  y += 40;
-  text(TICKET_BRAND.name, center, 46, 900, "center");
-  y += 32;
+  // Nombre del comercio (si hay) y frase
+  if (TICKET_BRAND.name) {
+    y += 40;
+    text(TICKET_BRAND.name, center, 46, 900, "center");
+    y += 32;
+  } else {
+    y += 26;
+  }
   text(TICKET_BRAND.tagline, center, 22, 600, "center", true);
 
   // Franja negra
