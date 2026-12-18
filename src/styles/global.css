@@ -92,6 +92,73 @@ input {
   color: #64748b;
 }
 
+/* Menu de secciones arriba a la derecha (18/12/2026): icono de usuario +
+   rayitas, despliega la lista de pantallas. */
+.mauro-menu {
+  position: relative;
+}
+
+.mauro-menu__button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  color: #334155;
+  background: #ffffff;
+  border: 2px solid #cbd5e1;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.mauro-menu__button:hover,
+.mauro-menu__button.is-open {
+  border-color: #111;
+  color: #111;
+}
+
+.mauro-menu__user,
+.mauro-menu__burger {
+  display: block;
+}
+
+.mauro-menu__panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 40;
+  min-width: 220px;
+  max-width: calc(100vw - 24px);
+  display: grid;
+  gap: 4px;
+  padding: 8px;
+  background: #ffffff;
+  border: 1px solid #dbe4ee;
+  border-radius: 16px;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18);
+}
+
+.mauro-menu__item {
+  min-height: 48px;
+  padding: 10px 14px;
+  text-align: left;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #334155;
+  background: transparent;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.mauro-menu__item:hover {
+  background: #f1f5f9;
+}
+
+.mauro-menu__item.is-active {
+  color: #ffffff;
+  background: #111;
+}
+
 /* Es un <button> por dentro (acceso al selector de modo con 3 clics, ver
    MauroHomePage.tsx), pero tiene que verse identico al <p> de siempre. */
 .mauro-kicker--button {
@@ -1108,10 +1175,36 @@ input {
   grid-template-columns: 1fr;
 }
 
+/* Tablet (18/12/2026): las 3 columnas pedian ~1110 px como minimo y en una
+   tablet se salian de la pantalla (se cortaba lo de la derecha). Entre 700 y
+   1180 px: nuevo cliente y lista apilados a la izquierda, detalle a la
+   derecha. Las 3 columnas quedan solo para pantallas anchas. */
 @media (min-width: 700px) {
   .mauro-clientes-columns {
-    grid-template-columns: minmax(300px, 340px) minmax(340px, 420px) minmax(420px, 1fr);
+    grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+    grid-template-areas:
+      "form detail"
+      "list detail";
     align-items: start;
+  }
+
+  .mauro-clientes-col--form {
+    grid-area: form;
+  }
+
+  .mauro-clientes-col--list {
+    grid-area: list;
+  }
+
+  .mauro-clientes-col--detail {
+    grid-area: detail;
+  }
+}
+
+@media (min-width: 1180px) {
+  .mauro-clientes-columns {
+    grid-template-columns: minmax(300px, 340px) minmax(340px, 420px) minmax(420px, 1fr);
+    grid-template-areas: "form list detail";
   }
 }
 

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { toast } from "react-toastify";
 import { createCreditSale, createProduct, createSale, findProductByBarcode, listClients, normalizeBarcode, updateProduct } from "./mauro.api";
+import { HeaderMenu } from "./components/HeaderMenu";
 import { ManualProductModal } from "./components/ManualProductModal";
 import { ScannerCart } from "./components/ScannerCart";
 import { ScannerCheckout } from "./components/ScannerCheckout";
@@ -34,6 +35,13 @@ const ARROW_KEYS = new Set(["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"]);
 const SINGLE_REGISTER = [1];
 
 const ACTIVE_TAB_STORAGE_KEY = "mauro-active-top-tab";
+// Secciones del menu de arriba a la derecha (se van sumando aca).
+const TOP_TAB_ITEMS: ReadonlyArray<{ id: MauroTopTab; label: string }> = [
+  { id: "productos", label: "Productos" },
+  { id: "stock", label: "Stock" },
+  { id: "panel", label: "Panel de control" },
+  { id: "clientes", label: "Clientes" }
+];
 const VALID_TOP_TABS: MauroTopTab[] = ["productos", "stock", "panel", "clientes"];
 
 function loadStoredTopTab(): MauroTopTab | null {
@@ -254,27 +262,11 @@ export function MauroHomePage() {
       <header className="mauro-header mauro-header--with-nav">
         <span className="mauro-kicker">Mauro</span>
 
-        <nav className="mauro-header-nav" role="tablist" aria-label="Secciones">
-          {(
-            [
-              ["productos", "Productos"],
-              ["stock", "Stock"],
-              ["panel", "Panel de control"],
-              ["clientes", "Clientes"]
-            ] as const
-          ).map(([tab, label]) => (
-            <button
-              key={tab}
-              type="button"
-              role="tab"
-              aria-selected={activeTopTab === tab}
-              className={activeTopTab === tab ? "mauro-header-nav-tab is-active" : "mauro-header-nav-tab"}
-              onClick={() => setActiveTopTab(tab)}
-            >
-              {label}
-            </button>
-          ))}
-        </nav>
+        <HeaderMenu
+          items={TOP_TAB_ITEMS}
+          activeId={activeTopTab}
+          onSelect={setActiveTopTab}
+        />
       </header>
 
       {activeTopTab === "clientes" ? (
