@@ -5,6 +5,7 @@ import { ManualProductModal } from "./components/ManualProductModal";
 import { ScannerCart } from "./components/ScannerCart";
 import { ScannerCheckout } from "./components/ScannerCheckout";
 import { ScannerInput } from "./components/ScannerInput";
+import { StockScreen } from "./screens/StockScreen";
 import { ScannerQuickAddModal } from "./components/ScannerQuickAddModal";
 import { SelectClientModal } from "./components/SelectClientModal";
 import { useMauroCart } from "./hooks/useMauroCart";
@@ -19,7 +20,7 @@ import { setAppBusy } from "../../shared/state/appActivity";
 // (con ticket), fiar a cuenta corriente, clientes y panel de control. Sin
 // cajas multiples, sin imagenes, sin modo Pro ni tablet de fondo. Lo demas se
 // va sumando a pedido.
-type MauroTopTab = "productos" | "panel" | "clientes";
+type MauroTopTab = "productos" | "stock" | "panel" | "clientes";
 
 const NOT_FOUND_MESSAGE = "Producto no encontrado.";
 // No se elige medio de pago en la UI (igual que Piloto): siempre efectivo.
@@ -33,7 +34,7 @@ const ARROW_KEYS = new Set(["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"]);
 const SINGLE_REGISTER = [1];
 
 const ACTIVE_TAB_STORAGE_KEY = "mauro-active-top-tab";
-const VALID_TOP_TABS: MauroTopTab[] = ["productos", "panel", "clientes"];
+const VALID_TOP_TABS: MauroTopTab[] = ["productos", "stock", "panel", "clientes"];
 
 function loadStoredTopTab(): MauroTopTab | null {
   try {
@@ -257,6 +258,7 @@ export function MauroHomePage() {
           {(
             [
               ["productos", "Productos"],
+              ["stock", "Stock"],
               ["panel", "Panel de control"],
               ["clientes", "Clientes"]
             ] as const
@@ -277,6 +279,8 @@ export function MauroHomePage() {
 
       {activeTopTab === "clientes" ? (
         <ClientesScreen onClose={() => setActiveTopTab("productos")} />
+      ) : activeTopTab === "stock" ? (
+        <StockScreen />
       ) : activeTopTab === "panel" ? (
         <MauroDashboardScreen hideAccountPayments />
       ) : (

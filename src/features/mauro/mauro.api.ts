@@ -72,6 +72,26 @@ export async function createProduct(barcode: string, name: string, price: number
   return { item: mapProduct(raw.item) };
 }
 
+// Pestaña Stock: productos (solo con stock, o los que coinciden con el texto: nombre o codigo).
+export async function listProducts(search: string, withStock: boolean): Promise<MauroProduct[]> {
+  const params = new URLSearchParams();
+  if (search.trim()) params.set("search", search.trim());
+  if (withStock) params.set("withStock", "1");
+  const response = await fetch(`${API_BASE_URL}/mauro/products?${params.toString()}`, { headers: { Accept: "application/json" } });
+  const raw = await readJson<{ items: RawMauroProduct[] }>(response);
+  return raw.items.map(mapProduct);
+}
+
+export async function setProductStock(productId: number, stock: number): Promise<MauroProduct> {
+  const response = await fetch(`${API_BASE_URL}/mauro/products/${productId}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ stock })
+  });
+  const raw = await readJson<{ item: RawMauroProduct }>(response);
+  return mapProduct(raw.item);
+}
+
 export async function updateProduct(productId: number, name: string, price: number, stock?: number): Promise<ProductResponse> {
   const response = await fetch(`${API_BASE_URL}/mauro/products/${productId}`, {
     method: "PATCH",

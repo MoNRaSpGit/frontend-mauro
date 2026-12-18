@@ -2621,3 +2621,20 @@ input {
   color: #ff6b6b;
   border-color: rgba(255, 107, 107, 0.5);
 }
+
+/* Pestaña Stock (17/12/2026) */
+.mauro-stock { display: grid; gap: 12px; }
+.mauro-stock__search { width: 100%; box-sizing: border-box; min-height: 56px; border-radius: 10px; border: 2px solid #cbd5e1; padding: 0 14px; font-size: 1.2rem; background: #fff; }
+.mauro-stock__hint { margin: 0; color: #64748b; font-size: 0.95rem; }
+.mauro-stock__empty { margin: 16px 0; text-align: center; color: #64748b; }
+.mauro-stock__list { display: grid; gap: 10px; }
+.mauro-stock__row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid #dbe4ee; border-radius: 14px; background: #fff; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06); transition: background 0.4s, border-color 0.4s; }
+.mauro-stock__row.is-dropped { background: #fef3c7; border-color: #f59e0b; }
+.mauro-stock__info { display: grid; gap: 2px; min-width: 0; }
+.mauro-stock__info b { font-size: 1.1rem; overflow-wrap: anywhere; }
+.mauro-stock__info span { color: #64748b; }
+.mauro-stock__qty { display: grid; justify-items: center; min-width: 84px; padding: 8px 14px; border-radius: 12px; border: 2px solid #111; background: #fff; font-size: 1.8rem; font-weight: 800; cursor: pointer; }
+.mauro-stock__qty small { font-size: 0.7rem; font-weight: 600; color: #64748b; }
+.mauro-stock__qty.is-zero { border-color: #dc2626; color: #dc2626; }
+.mauro-stock__edit { display: flex; align-items: center; gap: 8px; }
+.mauro-stock__edit input { width: 90px; min-height: 52px; border-radius: 10px; border: 2px solid #111; padding: 0 10px; font-size: 1.4rem; text-align: center; box-sizing: border-box; }
