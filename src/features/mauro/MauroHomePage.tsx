@@ -149,11 +149,11 @@ export function MauroHomePage() {
     }
   }
 
-  async function handleQuickAddConfirm(name: string, price: number) {
+  async function handleQuickAddConfirm(name: string, price: number, stock: number) {
     if (!quickAddBarcode) return false;
 
     try {
-      const response = await createProduct(quickAddBarcode, name, price);
+      const response = await createProduct(quickAddBarcode, name, price, stock);
       addProduct(response.item);
       setQuickAddBarcode(null);
       setFocusSignal((signal) => signal + 1);
@@ -165,7 +165,7 @@ export function MauroHomePage() {
   }
 
   // Editar nombre/precio de un producto del carrito: se guarda en el catalogo.
-  async function handleEditCartItem(productId: number, changes: { name: string; price: number }) {
+  async function handleEditCartItem(productId: number, changes: { name: string; price: number; stock?: number }) {
     // Ids negativos o cero son lineas manuales locales (sin producto en el
     // catalogo): solo se actualiza el carrito.
     if (productId <= 0) {
@@ -174,7 +174,7 @@ export function MauroHomePage() {
     }
 
     try {
-      await updateProduct(productId, changes.name, changes.price);
+      await updateProduct(productId, changes.name, changes.price, changes.stock);
       updateItem(productId, changes);
       toast.success("Producto actualizado.");
       return true;

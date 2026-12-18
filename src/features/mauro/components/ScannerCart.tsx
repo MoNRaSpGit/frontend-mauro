@@ -8,7 +8,7 @@ type ScannerCartProps = {
   lastScannedProductId: number | null;
   onAddOne: (productId: number) => void;
   onRemoveOne: (productId: number) => void;
-  onEdit: (productId: number, changes: { name: string; price: number }) => Promise<boolean>;
+  onEdit: (productId: number, changes: { name: string; price: number; stock?: number }) => Promise<boolean>;
   // Se maneja en el padre (MauroHomePage), no adentro de este
   // componente, para que el efecto general que devuelve el foco al
   // buscador tambien se entere de cuando este modal se abre/cierra
@@ -51,7 +51,7 @@ function EditItemModal({
 }: {
   item: CartItem;
   onClose: () => void;
-  onSave: (changes: { name: string; price: number }) => Promise<boolean>;
+  onSave: (changes: { name: string; price: number; stock?: number }) => Promise<boolean>;
 }) {
   // "S/N" (Sin Nombre) es el valor que se guarda cuando el producto se creo
   // sin nombre (ver ScannerQuickAddModal, mas abajo en este mismo archivo)
@@ -60,6 +60,9 @@ function EditItemModal({
   // a mano antes de escribir el nombre real.
   const [name, setName] = useState(item.name === "S/N" ? "" : item.name);
   const [price, setPrice] = useState(String(item.price));
+  // Stock (17/12/2026): solo productos del catalogo (las lineas manuales no tienen).
+  const hasStock = item.productId > 0;
+  const [stock, setStock] = useState(item.stock === undefined ? "" : String(item.stock));
   const [error, setError] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const nameInputRef = useRef<HTMLInputElement>(null);
@@ -72,6 +75,7 @@ function EditItemModal({
   useEffect(() => {
     setName(item.name === "S/N" ? "" : item.name);
     setPrice(String(item.price));
+    setStock(item.stock === undefined ? "" : String(item.stock));
     setError("");
   }, [item]);
 
@@ -109,9 +113,17 @@ function EditItemModal({
       return;
     }
 
+    // Vacio = no se toca el stock guardado (por si la linea se cargo antes de que existiera este campo).
+    const sendStock = hasStock && stock.trim() !== "";
+    const parsedStock = sendStock ? Number(stock.replace(",", ".")) : 0;
+    if (sendStock && (!Number.isFinite(parsedStock) || parsedStock < 0 || parsedStock > 1000000)) {
+      setError("Ingresa un stock valido (0 o mas).");
+      return;
+    }
+
     setError("");
     setIsSaving(true);
-    const ok = await onSave({ name: trimmedName, price: parsedPrice });
+    const ok = await onSave({ name: trimmedName, price: parsedPrice, ...(sendStock ? { stock: parsedStock } : {}) });
     setIsSaving(false);
 
     if (ok) {
@@ -154,6 +166,13 @@ function EditItemModal({
               disabled={isSaving}
             />
           </label>
+
+          {hasStock ? (
+            <label className="mauro-modal-field">
+              <span>Stock (cantidad)</span>
+              <input value={stock} onChange={(event) => setStock(sanitizePriceInput(event.target.value))} inputMode="decimal" disabled={isSaving} />
+            </label>
+          ) : null}
 
           {error ? <p className="mauro-scanner-status mauro-scanner-status--error">{error}</p> : null}
 

@@ -28,6 +28,8 @@ export type CartItem = {
   price: number;
   quantity: number;
   imageUrl: string | null;
+  // Stock del producto del catalogo (las lineas manuales no tienen).
+  stock?: number;
   // Codigo desconocido escaneado (si se usara): al editar la linea se crea el producto.
   pendingBarcode?: string | null;
 };

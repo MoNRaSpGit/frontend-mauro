@@ -5,12 +5,13 @@ import { sanitizePriceInput } from "../services/mauro.priceInput";
 type ScannerQuickAddModalProps = {
   barcode: string;
   onClose: () => void;
-  onConfirm: (name: string, price: number) => Promise<boolean>;
+  onConfirm: (name: string, price: number, stock: number) => Promise<boolean>;
 };
 
 export function ScannerQuickAddModal({ barcode, onClose, onConfirm }: ScannerQuickAddModalProps) {
   const [name, setName] = useState("");
   const [priceInput, setPriceInput] = useState("");
+  const [stockInput, setStockInput] = useState("");
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const priceInputRef = useRef<HTMLInputElement>(null);
@@ -49,9 +50,16 @@ export function ScannerQuickAddModal({ barcode, onClose, onConfirm }: ScannerQui
       return;
     }
 
+    // Stock (17/12/2026): opcional; vacio = 0.
+    const parsedStock = stockInput.trim() ? Number(stockInput.replace(",", ".")) : 0;
+    if (!Number.isFinite(parsedStock) || parsedStock < 0 || parsedStock > 1000000) {
+      setError("Ingresa un stock valido (0 o mas).");
+      return;
+    }
+
     setError("");
     setIsSubmitting(true);
-    const ok = await onConfirm(name.trim() || "S/N", parsedPrice);
+    const ok = await onConfirm(name.trim() || "S/N", parsedPrice, parsedStock);
     setIsSubmitting(false);
 
     if (!ok) {
@@ -92,6 +100,17 @@ export function ScannerQuickAddModal({ barcode, onClose, onConfirm }: ScannerQui
               onChange={(event) => setPriceInput(sanitizePriceInput(event.target.value))}
               inputMode="decimal"
               placeholder="Ej: 150"
+              disabled={isSubmitting}
+            />
+          </label>
+
+          <label className="mauro-modal-field">
+            <span>Stock (cantidad)</span>
+            <input
+              value={stockInput}
+              onChange={(event) => setStockInput(sanitizePriceInput(event.target.value))}
+              inputMode="decimal"
+              placeholder="Ej: 12"
               disabled={isSubmitting}
             />
           </label>

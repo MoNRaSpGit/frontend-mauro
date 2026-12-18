@@ -65,7 +65,7 @@ export function useMauroCart(registerIds: MauroRegisterId[] = DEFAULT_MAURO_REGI
       const nextCartItems = existing
         ? [{ ...existing, quantity: existing.quantity + 1 }, ...state.cartItems.filter((item) => item.productId !== product.id)]
         : [
-            { productId: product.id, name: product.name, price: product.price, quantity: 1, imageUrl: product.imageUrl },
+            { productId: product.id, name: product.name, price: product.price, quantity: 1, imageUrl: product.imageUrl, stock: product.stock },
             ...state.cartItems
           ];
       return { cartItems: nextCartItems, lastScannedProductId: product.id };
@@ -138,10 +138,10 @@ export function useMauroCart(registerIds: MauroRegisterId[] = DEFAULT_MAURO_REGI
     }));
   }
 
-  function updateItem(productId: number, changes: { name: string; price: number }) {
+  function updateItem(productId: number, changes: { name: string; price: number; stock?: number }) {
     updateActiveRegister((state) => ({
       ...state,
-      cartItems: state.cartItems.map((item) => (item.productId === productId ? { ...item, name: changes.name, price: changes.price } : item))
+      cartItems: state.cartItems.map((item) => (item.productId === productId ? { ...item, name: changes.name, price: changes.price, ...(changes.stock === undefined ? {} : { stock: changes.stock }) } : item))
     }));
   }
 
@@ -156,7 +156,7 @@ export function useMauroCart(registerIds: MauroRegisterId[] = DEFAULT_MAURO_REGI
       ...state,
       cartItems: state.cartItems.map((item) =>
         item.productId === oldProductId
-          ? { productId: product.id, name: product.name, price: product.price, quantity: item.quantity, imageUrl: product.imageUrl }
+          ? { productId: product.id, name: product.name, price: product.price, quantity: item.quantity, imageUrl: product.imageUrl, stock: product.stock }
           : item
       )
     }));
