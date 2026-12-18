@@ -15,6 +15,16 @@ if (import.meta.env.PROD && "serviceWorker" in navigator) {
   });
 }
 
+// Saca la pantalla de apertura de Logic Lab (ver index.html): se queda ~1 s desde que abrio
+// la pagina para que se alcance a ver el efecto aunque cargue rapido.
+const splash = document.getElementById("splash");
+if (splash) {
+  window.setTimeout(() => {
+    splash.classList.add("splash--out");
+    window.setTimeout(() => splash.remove(), 450);
+  }, Math.max(0, 1100 - performance.now()));
+}
+
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <App />
